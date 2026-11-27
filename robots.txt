@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sainivishal0017-cpu.github.io/vishal-personal-portfolio/sitemap.xml

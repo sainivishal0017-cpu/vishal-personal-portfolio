@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Vishal Saini — Resume</title>
+<meta name="robots" content="noindex">
+<style>
+  @font-face { font-family: "Inter"; src: url("../assets/fonts/inter-latin.woff") format("woff"); font-weight: 100 900; }
+  @font-face { font-family: "Playfair"; src: url("../assets/fonts/playfair-latin.woff") format("woff"); font-weight: 400 900; }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body { font-family: "Inter", Arial, sans-serif; color: #1d1d1f; font-size: 10.6pt; line-height: 1.5; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 210mm; height: 297mm; display: grid; grid-template-columns: 66mm 1fr; overflow: hidden; }
+  aside { background: #18181b; color: #ece9e3; padding: 16mm 9mm 14mm 11mm; }
+  main { padding: 16mm 14mm 14mm 12mm; }
+  .mono { width: 26mm; height: 26mm; border-radius: 50%; border: 1px solid #c9ab78; display: grid; place-items: center; font-family: "Playfair", Georgia, serif; font-size: 25pt; font-weight: 600; color: #d9bd8c; margin-bottom: 8mm; }
+  aside h3 { font-size: 8.4pt; letter-spacing: .2em; text-transform: uppercase; color: #d9bd8c; margin: 7.5mm 0 2.5mm; font-weight: 600; }
+  aside p, aside li { font-size: 9.5pt; color: #d5d1c9; margin: 0 0 1.6mm; word-break: break-word; }
+  aside ul { list-style: none; padding: 0; margin: 0; }
+  aside .k { color: #9c978e; font-size: 8pt; display: block; letter-spacing: .04em; }
+  h1 { font-family: "Playfair", Georgia, serif; font-size: 30pt; font-weight: 600; margin: 0; line-height: 1.05; }
+  .roles { color: #9a7a48; font-size: 10pt; margin: 2.5mm 0 1mm; letter-spacing: .02em; }
+  .tag { color: #6b6862; font-size: 9.5pt; font-style: italic; margin: 0 0 6mm; }
+  h2 { font-size: 9pt; letter-spacing: .2em; text-transform: uppercase; color: #9a7a48; margin: 6.5mm 0 2.6mm; padding-bottom: 1.6mm; border-bottom: 1px solid #e4dccd; font-weight: 600; }
+  main p { margin: 0 0 2mm; }
+  .edu { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 2.2mm; }
+  .edu b { font-weight: 600; } .edu span { color: #6b6862; font-size: 9.4pt; } .edu .s { font-family: "Playfair", Georgia, serif; font-weight: 600; font-size: 13pt; color: #1d1d1f; }
+  .proj { margin-bottom: 3mm; }
+  .proj b { font-weight: 600; } .proj i { color: #9a7a48; font-style: normal; font-size: 8.6pt; letter-spacing: .06em; text-transform: uppercase; margin-left: 2mm; }
+  .proj p { margin: .6mm 0 0; color: #45433f; font-size: 9.8pt; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 3mm; }
+  .grid b { display: block; font-size: 9.4pt; margin-bottom: .8mm; } .grid span { display: block; color: #45433f; font-size: 9.2pt; }
+  .note { margin-top: 6mm; font-size: 8.4pt; color: #8b877f; }
+</style>
+</head>
+<body>
+<div class="page">
+  <aside>
+    <div class="mono" id="r-init">VS</div>
+    <h3>Contact</h3>
+    <ul>
+      <li><span class="k">Email</span><span id="r-email">[add email]</span></li>
+      <li><span class="k">Location</span><span id="r-loc"></span></li>
+      <li><span class="k">LinkedIn</span><span id="r-li"></span></li>
+      <li><span class="k">Portfolio</span><span id="r-web">sainivishal0017-cpu.github.io/vishal-personal-portfolio</span></li>
+    </ul>
+    <h3>Interests</h3>
+    <ul id="r-int"></ul>
+    <h3>Brand</h3>
+    <p id="r-brand"></p>
+  </aside>
+  <main>
+    <h1 id="r-name">Vishal Saini</h1>
+    <p class="roles" id="r-roles"></p>
+    <p class="tag" id="r-tag"></p>
+    <h2>Profile</h2>
+    <p id="r-intro"></p>
+    <h2>Education</h2>
+    <div id="r-edu"></div>
+    <h2>Projects</h2>
+    <div id="r-proj"></div>
+    <h2>Learning Areas</h2>
+    <div class="grid" id="r-skills"></div>
+    <p class="note">Projects are personal concepts and work in progress. Skills listed are areas of active learning.</p>
+  </main>
+</div>
+<script src="../assets/js/config.js"></script>
+<script>
+  var S = window.SITE, $ = function (i) { return document.getElementById(i); }, t = function (i, v) { $(i).textContent = v; };
+  t("r-init", S.initials); t("r-name", S.name); t("r-roles", S.roles); t("r-tag", S.tagline + " — " + S.headline);
+  t("r-intro", S.intro); t("r-loc", S.location); t("r-brand", S.brand + " — YouTube & personal brand");
+  if (S.email) t("r-email", S.email);
+  var li = (S.socials || []).filter(function (s) { return s.name === "LinkedIn" && s.url; })[0];
+  t("r-li", li ? li.url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "") : "—");
+  $("r-int").innerHTML = ["Technology & AI", "Business & Entrepreneurship", "Web Development", "E-commerce", "Digital Marketing", "Content Creation", "Video Editing"].map(function (x) { return "<li>" + x + "</li>"; }).join("");
+  $("r-edu").innerHTML = S.education.map(function (e) { return '<div class="edu"><div><b>' + e.title + "</b><br><span>" + e.detail + '</span></div><div class="s">' + e.score + "</div></div>"; }).join("");
+  $("r-proj").innerHTML = S.projects.map(function (p) { return '<div class="proj"><b>' + p.name + "</b><i>" + p.status + " · " + p.category + "</i><p>" + p.description + "</p></div>"; }).join("");
+  $("r-skills").innerHTML = S.skills.map(function (g) { return "<div><b>" + g.group + "</b>" + g.items.map(function (i) { return "<span>" + i + "</span>"; }).join("") + "</div>"; }).join("");
+</script>
+</body>
+</html>
