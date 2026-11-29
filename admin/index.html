@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0f1115">
+<title>Admin · Vishal Portfolio</title>
+<link rel="icon" href="../assets/img/favicon.svg">
+<link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
+<style>
+  :root { --bg:#0f1115; --card:#171a21; --line:#2a2f3a; --text:#e8eaf0; --mute:#9aa3b2; --acc:#f5b942; --ok:#3ecf8e; --bad:#ff6b6b; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.5 system-ui, -apple-system, Segoe UI, sans-serif; background:var(--bg); color:var(--text); }
+  a { color:var(--acc); }
+  header { position:sticky; top:0; z-index:5; background:rgba(15,17,21,.96); border-bottom:1px solid var(--line); padding:10px 16px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+  header h1 { font-size:17px; margin:0 auto 0 0; }
+  header h1 span { color:var(--acc); }
+  #status { flex-basis:100%; order:9; font-size:13px; color:var(--mute); min-height:1em; }
+  #status.ok { color:var(--ok); } #status.bad { color:var(--bad); }
+  main { max-width:900px; margin:0 auto; padding:16px; }
+  nav { display:flex; gap:6px; overflow-x:auto; margin-bottom:14px; padding-bottom:4px; scrollbar-width:none; }
+  nav button { flex:0 0 auto; background:var(--card); color:var(--mute); border:1px solid var(--line); }
+  nav button.on { color:#111; background:var(--acc); border-color:var(--acc); }
+  section { display:none; } section.on { display:block; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px; margin-bottom:12px; }
+  .card h3 { margin:0 0 6px; font-size:15px; display:flex; justify-content:space-between; align-items:center; gap:8px; }
+  label { display:block; font-size:12.5px; color:var(--mute); margin:10px 0 4px; }
+  input, textarea, select { width:100%; background:#0f1115; color:var(--text); border:1px solid var(--line); border-radius:8px; padding:10px; font:16px/1.4 system-ui, sans-serif; }
+  textarea { min-height:96px; resize:vertical; }
+  input:focus, textarea:focus, select:focus { outline:2px solid var(--acc); border-color:transparent; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:0 12px; }
+  @media (max-width:640px){ .row { grid-template-columns:1fr; } header h1 { font-size:16px; } }
+  button { cursor:pointer; border:0; border-radius:8px; padding:9px 14px; font:600 14px system-ui, sans-serif; }
+  button:disabled { opacity:.5; cursor:wait; }
+  .primary { background:var(--acc); color:#111; }
+  .ghost { background:transparent; color:var(--text); border:1px solid var(--line); }
+  .del { background:transparent; color:var(--bad); border:1px solid #4a2a2a; padding:5px 10px; font-size:12.5px; }
+  .add { background:transparent; color:var(--acc); border:1px dashed var(--acc); width:100%; padding:12px; }
+  .hint { color:var(--mute); font-size:13px; margin:0 0 12px; }
+  #login { max-width:460px; margin:8vh auto; padding:16px; }
+  #login ol { padding-left:20px; color:var(--mute); font-size:13.5px; }
+  #login ol b { color:var(--text); }
+  .hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- ---------- Login ---------- -->
+<div id="login" class="hidden">
+  <div class="card">
+    <h3>Portfolio Admin · Login</h3>
+    <p class="hint">Ek baar GitHub token daalo. Ye sirf isi phone/browser me save rehta hai.</p>
+    <label for="tok">GitHub token</label>
+    <input id="tok" type="password" autocomplete="off" placeholder="github_pat_...">
+    <p></p>
+    <button class="primary" id="go" style="width:100%">Login</button>
+    <p id="lerr" class="hint" style="color:var(--bad)"></p>
+    <details>
+      <summary class="hint" style="cursor:pointer">Token kaise banaye? (ek baar ka kaam)</summary>
+      <ol>
+        <li>Ye link kholo (GitHub login hona chahiye): <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com/settings/personal-access-tokens/new</a></li>
+        <li><b>Token name:</b> Portfolio Admin · <b>Expiration:</b> 1 year (ya jo chaho)</li>
+        <li><b>Repository access:</b> "Only select repositories" → <b>vishal-personal-portfolio</b></li>
+        <li><b>Permissions → Repository → Contents:</b> "Read and write"</li>
+        <li><b>Generate token</b> dabao, token copy karke upar paste karo.</li>
+      </ol>
+    </details>
+  </div>
+</div>
+
+<!-- ---------- Editor ---------- -->
+<div id="app" class="hidden">
+  <header>
+    <h1>Portfolio <span>Admin</span></h1>
+    <a href="../" target="_blank" rel="noopener"><button class="ghost">View site</button></a>
+    <button class="primary" id="save">Save &amp; Publish</button>
+    <span id="status"></span>
+  </header>
+  <main>
+    <nav id="tabs"></nav>
+    <div id="sections"></div>
+    <p class="hint" style="margin-top:24px">Save ke 1–2 minute baad website (aur resume PDF) update ho jaati hai. ·
+      <a href="#" id="logout">Logout (is device se token hatao)</a></p>
+  </main>
+</div>
+
+<script>
+(function () {
+  var OWNER = "sainivishal0017-cpu", REPO = "vishal-personal-portfolio", PATH = "assets/js/config.js", BRANCH = "main";
+  var API = "https://api.github.com/repos/" + OWNER + "/" + REPO + "/contents/" + PATH;
+  var KEY = "vishal-admin-token";
+  var ICONS = ["chip", "chart", "play", "cart", "store", "youtube", "instagram", "github", "linkedin"];
+  var STATUSES = ["Concept", "In Progress", "Live"];
+  var S = null, sha = null, dirty = false;
+  var $ = function (id) { return document.getElementById(id); };
+
+  // ---------- GitHub ----------
+  function gh(method, token, body) {
+    return fetch(API + (method === "GET" ? "?ref=" + BRANCH + "&t=" + Date.now() : ""), {
+      method: method, cache: "no-store",
+      headers: { "Authorization": "Bearer " + token, "Accept": "application/vnd.github+json" },
+      body: body ? JSON.stringify(body) : undefined
+    });
+  }
+  var b64enc = function (s) { return btoa(unescape(encodeURIComponent(s))); };
+  var b64dec = function (s) { return decodeURIComponent(escape(atob(s.replace(/\s/g, "")))); };
+
+  async function load(token) {
+    var r = await gh("GET", token);
+    if (r.status === 401) throw new Error("Token galat hai ya expire ho gaya.");
+    if (r.status === 404 || r.status === 403) throw new Error("Is token ko repo ka access nahi hai (Contents: Read and write chahiye).");
+    if (!r.ok) throw new Error("GitHub error " + r.status);
+    var j = await r.json();
+    var fake = {};
+    new Function("window", b64dec(j.content))(fake);
+    if (!fake.SITE) throw new Error("config.js padh nahi paya.");
+    sha = j.sha; return fake.SITE;
+  }
+
+  async function login(token) {
+    $("go").disabled = true; $("lerr").textContent = "";
+    try {
+      S = await load(token);
+      localStorage.setItem(KEY, token);
+      $("login").classList.add("hidden"); $("app").classList.remove("hidden");
+      build(); setStatus("Latest details loaded", "");
+    } catch (e) {
+      $("login").classList.remove("hidden"); $("app").classList.add("hidden");
+      $("lerr").textContent = e.message === "Failed to fetch" ? "Internet check karo." : e.message;
+    }
+    $("go").disabled = false;
+  }
+  $("go").addEventListener("click", function () { var t = $("tok").value.trim(); if (t) login(t); });
+  $("logout").addEventListener("click", function (e) {
+    e.preventDefault();
+    if (confirm("Is device se logout karna hai?")) { localStorage.removeItem(KEY); location.reload(); }
+  });
+
+  // ---------- UI helpers ----------
+  function el(tag, attrs, kids) {
+    var e = document.createElement(tag);
+    for (var k in (attrs || {})) {
+      if (k === "on") for (var ev in attrs.on) e.addEventListener(ev, attrs.on[ev]);
+      else if (k === "text") e.textContent = attrs[k];
+      else e.setAttribute(k, attrs[k]);
+    }
+    (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === "string" ? document.createTextNode(c) : c); });
+    return e;
+  }
+  function touch() { dirty = true; setStatus("Unsaved changes — Save & Publish dabao", ""); }
+  function setStatus(t, cls) { var s = $("status"); s.textContent = t; s.className = cls || ""; }
+
+  function field(lbl, obj, key, opts) {
+    opts = opts || {};
+    var input;
+    if (opts.options) {
+      input = el("select");
+      opts.options.forEach(function (o) { input.appendChild(el("option", { value: o, text: o })); });
+    } else input = el(opts.long ? "textarea" : "input", opts.long ? {} : { type: opts.type || "text" });
+    input.value = obj[key] == null ? "" : obj[key];
+    if (opts.placeholder) input.placeholder = opts.placeholder;
+    function upd() { obj[key] = input.value; touch(); }
+    input.addEventListener("input", upd); input.addEventListener("change", upd);
+    return el("div", {}, [el("label", { text: lbl }), input]);
+  }
+  function linesField(lbl, obj, key) {
+    var t = el("textarea");
+    t.value = (obj[key] || []).join("\n");
+    t.addEventListener("input", function () {
+      obj[key] = t.value.split("\n").map(function (x) { return x.trim(); }).filter(Boolean); touch();
+    });
+    return el("div", {}, [el("label", { text: lbl + " (har line = ek item)" }), t]);
+  }
+  function card(title, onDelete, body) {
+    var h = el("h3", {}, [el("span", { text: title })]);
+    if (onDelete) h.appendChild(el("button", { class: "del", text: "Delete", on: { click: onDelete } }));
+    return el("div", { class: "card" }, [h].concat(body));
+  }
+  function listSection(sec, arr, titleOf, bodyOf, blank, addLabel) {
+    function draw() {
+      sec.innerHTML = "";
+      arr.forEach(function (item, i) {
+        sec.appendChild(card(titleOf(item, i), function () {
+          if (confirm("Delete \"" + titleOf(item, i) + "\"?")) { arr.splice(i, 1); touch(); draw(); }
+        }, bodyOf(item, i)));
+      });
+      sec.appendChild(el("button", { class: "add", text: "+ " + addLabel, on: { click: function () { arr.push(blank()); touch(); draw(); } } }));
+    }
+    draw();
+  }
+  function withHint(sec, text) { sec.appendChild(el("p", { class: "hint", text: text })); var w = el("div"); sec.appendChild(w); return w; }
+
+  var SECTIONS = {
+    "Basic info": function (sec) {
+      sec.appendChild(el("p", { class: "hint", text: "Website ke top (hero) aur footer me dikhne wali details. Phone number mat daalna — website public hai." }));
+      sec.appendChild(card("Name & brand", null, [
+        el("div", { class: "row" }, [field("Full name", S, "name"), field("Brand", S, "brand")]),
+        el("div", { class: "row" }, [field("Initials (logo)", S, "initials"), field("Location", S, "location")]),
+        field("Tagline", S, "tagline"), field("Roles", S, "roles"), field("Headline", S, "headline"),
+        field("Intro (hero paragraph)", S, "intro", { long: true }),
+        field("Email (website par dikhega)", S, "email", { type: "email" })
+      ]));
+    },
+    "About": function (sec) {
+      S.about = S.about || [];
+      listSection(withHint(sec, "About section ke paragraphs."), S.about,
+        function (_, i) { return "Paragraph " + (i + 1); },
+        function (_, i) { return [field("Text", S.about, i, { long: true })]; },
+        function () { return ""; }, "Add paragraph");
+    },
+    "Education": function (sec) {
+      S.education = S.education || [];
+      listSection(sec, S.education, function (e) { return e.title || "New entry"; }, function (e) {
+        return [el("div", { class: "row" }, [field("Title (e.g. Class 12)", e, "title"), field("Score", e, "score")]),
+          field("Detail", e, "detail")];
+      }, function () { return { title: "", detail: "", score: "" }; }, "Add education");
+    },
+    "Skills": function (sec) {
+      S.skills = S.skills || [];
+      listSection(sec, S.skills, function (g) { return g.group || "New group"; }, function (g) {
+        return [el("div", { class: "row" }, [field("Group name", g, "group"), field("Icon", g, "icon", { options: ICONS })]),
+          linesField("Skills", g, "items")];
+      }, function () { return { group: "", icon: "chip", items: [] }; }, "Add skill group");
+    },
+    "Projects": function (sec) {
+      S.projects = S.projects || [];
+      listSection(withHint(sec, "Links sirf asli daalna, warna khaali chhod do."), S.projects, function (p) { return p.name || "New project"; }, function (p) {
+        return [el("div", { class: "row" }, [field("Name", p, "name"), field("Category", p, "category")]),
+          el("div", { class: "row" }, [field("Status", p, "status", { options: STATUSES }), field("Icon", p, "visual", { options: ICONS })]),
+          field("Short description (card)", p, "description", { long: true }),
+          field("Details (popup)", p, "details", { long: true }),
+          el("div", { class: "row" }, [field("Live link", p, "url", { type: "url", placeholder: "https://..." }), field("GitHub link", p, "github", { type: "url", placeholder: "https://github.com/..." })])];
+      }, function () { return { name: "", category: "", status: "Concept", visual: "chip", description: "", details: "", url: "", github: "" }; }, "Add project");
+    },
+    "Social links": function (sec) {
+      S.socials = S.socials || [];
+      listSection(withHint(sec, "Link khaali ho to website par \"Link coming soon\" dikhega."), S.socials, function (s) { return s.name || "New link"; }, function (s) {
+        return [el("div", { class: "row" }, [field("Name", s, "name"), field("Handle", s, "handle")]),
+          el("div", { class: "row" }, [field("Icon", s, "icon", { options: ICONS }), field("URL", s, "url", { type: "url", placeholder: "https://..." })])];
+      }, function () { return { name: "", handle: "", icon: "youtube", url: "" }; }, "Add link");
+    }
+  };
+
+  var current = 0;
+  function build() {
+    var tabs = $("tabs"), secs = $("sections");
+    tabs.innerHTML = ""; secs.innerHTML = "";
+    Object.keys(SECTIONS).forEach(function (name, i) {
+      var sec = el("section", { class: i === current ? "on" : "" });
+      SECTIONS[name](sec); secs.appendChild(sec);
+      var b = el("button", { class: i === current ? "on" : "", text: name, on: { click: function () {
+        [].forEach.call(tabs.children, function (x) { x.classList.remove("on"); });
+        [].forEach.call(secs.children, function (x) { x.classList.remove("on"); });
+        b.classList.add("on"); sec.classList.add("on"); current = i;
+      } } });
+      tabs.appendChild(b);
+    });
+  }
+
+  // ---------- Save ----------
+  function buildConfig() {
+    var clean = JSON.parse(JSON.stringify(S));
+    if (/\+?\d[\d\s-]{8,}\d/.test(JSON.stringify(clean).replace(/\d+(\.\d+)?%/g, ""))) {
+      if (!confirm("Lagta hai kahin phone number jaisa number likha hai. Website public hai — phir bhi save karna hai?")) return null;
+    }
+    return "/* =========================================================================\n" +
+      "   SITE CONFIG — ye file admin page (/admin/) se bani hai (" + new Date().toISOString().slice(0, 10) + ").\n" +
+      "   Badalna ho to admin page use karo, ya sirf quotes \"...\" ke andar ka text badlo.\n" +
+      "   Khaali link (\"\") ka matlab: website par \"Link coming soon\" dikhega.\n" +
+      "   ========================================================================= */\n" +
+      "window.SITE = " + JSON.stringify(clean, null, 2) + ";\n";
+  }
+  $("save").addEventListener("click", async function () {
+    var text = buildConfig(); if (!text) return;
+    var btn = this; btn.disabled = true; setStatus("Saving...", "");
+    try {
+      var r = await gh("PUT", localStorage.getItem(KEY), {
+        message: "Update site details from admin page", content: b64enc(text), sha: sha, branch: BRANCH
+      });
+      if (r.status === 409 || r.status === 422) throw new Error("Beech me kisi aur jagah se change hua hai. Page reload karke dobara karo.");
+      if (r.status === 401) throw new Error("Token expire ho gaya — logout karke naya token daalo.");
+      if (!r.ok) throw new Error("GitHub error " + r.status);
+      sha = (await r.json()).content.sha;
+      dirty = false; setStatus("Saved ✓ Website 1–2 minute me update ho jayegi.", "ok");
+    } catch (e) {
+      setStatus(e.message === "Failed to fetch" ? "Internet nahi hai — dobara try karo." : e.message, "bad");
+    }
+    btn.disabled = false;
+  });
+  window.addEventListener("beforeunload", function (e) { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+  // ---------- Start ----------
+  var saved = localStorage.getItem(KEY);
+  if (saved) login(saved); else $("login").classList.remove("hidden");
+})();
+</script>
+</body>
+</html>

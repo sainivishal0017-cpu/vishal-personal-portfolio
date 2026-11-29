@@ -1,0 +1,44 @@
+# Admin page (ya kahin se bhi) config.js badle to resume PDF apne aap dobara banta hai.
+name: Update resume PDF
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - assets/js/config.js
+      - resume/resume.html
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: resume-pdf
+  cancel-in-progress: true
+
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Print resume.html to PDF
+        run: |
+          google-chrome --headless=new --no-sandbox --disable-gpu --hide-scrollbars \
+            --allow-file-access-from-files --virtual-time-budget=4000 --no-pdf-header-footer \
+            --print-to-pdf="$PWD/resume/Vishal_Saini_Resume.pdf" "file://$PWD/resume/resume.html"
+          ls -l resume/Vishal_Saini_Resume.pdf
+
+      - name: Commit PDF and rebuild site
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add resume/Vishal_Saini_Resume.pdf
+          git diff --cached --quiet && exit 0
+          git commit -m "Update resume PDF"
+          git push
+          # bot pushes don't start a Pages build on their own, so ask for one
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || true

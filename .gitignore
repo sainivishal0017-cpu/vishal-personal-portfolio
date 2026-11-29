@@ -8,5 +8,3 @@ desktop.ini
 node_modules/
 tools/tmp/
 *.log
-# private admin page (local only, never published)
-admin/
